@@ -1,11 +1,22 @@
 import http.server
+import logging
 from pathlib import Path
-from settings import TEMPLATES_DIR
 from urllib.parse import parse_qs
+
+from app.settings import TEMPLATES_DIR
+
+LOGS_DIR = TEMPLATES_DIR.parent / "logs"
+LOGS_DIR.mkdir(exist_ok=True)
+
+LOG_FILE = LOGS_DIR / "messages.log"
+
+logging.basicConfig(filename=str(LOG_FILE), level=logging.INFO, format="%(asctime)s - %(message)s", encoding="utf-8")
+logger = logging.getLogger(__name__)
 
 
 class CustomHandler(http.server.BaseHTTPRequestHandler):
     """Класс представляющий сборный хендлер, который обслуживает HTML шаблоны"""
+
     last_username: str | None = None
     last_message: str | None = None
 
@@ -16,7 +27,7 @@ class CustomHandler(http.server.BaseHTTPRequestHandler):
             return "text/css"
         if suffix == ".js":
             return "application/javascript"
-        if suffix in {".png", ".jpg", ".jpeg", ".gif", "ico"}:
+        if suffix in {".png", ".jpg", ".jpeg", ".gif", ".ico"}:
             return "image/" + suffix.lstrip(".")
         return "application/octet-stream"
 
@@ -95,6 +106,8 @@ class CustomHandler(http.server.BaseHTTPRequestHandler):
 
         CustomHandler.last_username = username
         CustomHandler.last_message = message
+
+        logger.info("New message from %s: %s", username, message)
 
         self.send_response(302)
         self.send_header("Location", "/thanks")

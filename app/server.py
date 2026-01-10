@@ -1,6 +1,8 @@
 from http.server import HTTPServer
-from settings import HOST, PORT
-from handlers import CustomHandler
+
+from app.handlers import CustomHandler
+from app.settings import HOST, PORT
+
 
 def run() -> None:
     """Запуск HTTP сервера."""
