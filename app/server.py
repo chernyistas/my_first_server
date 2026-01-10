@@ -2,7 +2,8 @@ from http.server import HTTPServer
 from settings import HOST, PORT
 from handlers import CustomHandler
 
-def run():
+def run() -> None:
+    """Запуск HTTP сервера."""
     server_address = (HOST, PORT)
     handler_class = CustomHandler
     httpd = HTTPServer(server_address, handler_class)
